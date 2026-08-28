@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Синтезатор в 45. Учусь вместе с вами</title>
+<meta name="description" content="Дневник обучения игре на синтезаторе и пианино в 45 лет. Не преподаватель — попутчица. Присоединяйтесь, если тоже давно откладывали музыку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Caveat:wght@500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chat-widget.css">
+<style>
+  :root{
+    --ink:#211B17;
+    --ink-soft:#2C2620;
+    --parchment:#EDE3CE;
+    --honey:#C79A3E;
+    --dusk:#7A5266;
+    --ivory:#F6F0E2;
+    --line: rgba(246,240,226,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:'PT Serif', Georgia, serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.eyebrow,.cta{
+    font-family:'Unbounded', 'PT Serif', sans-serif;
+  }
+  .diary{
+    font-family:'Caveat', cursive;
+  }
+  img,svg{max-width:100%;display:block;}
+  a{color:inherit;}
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  section{padding:64px 0;}
+  .eyebrow{
+    display:inline-block;
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--honey);
+    border:1px solid var(--honey);
+    border-radius:999px;
+    padding:6px 14px;
+    margin-bottom:20px;
+  }
+  h1{
+    font-size:clamp(32px, 8vw, 46px);
+    line-height:1.12;
+    font-weight:800;
+    margin:0 0 20px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--honey);}
+  h2{
+    font-size:clamp(24px, 6vw, 30px);
+    font-weight:600;
+    line-height:1.25;
+    margin:0 0 24px;
+  }
+  .lede{
+    font-size:19px;
+    line-height:1.55;
+    color:var(--ivory);
+    opacity:0.92;
+    margin:0 0 32px;
+  }
+  .cta{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--honey);
+    color:var(--ink);
+    font-weight:600;
+    font-size:15px;
+    text-decoration:none;
+    padding:16px 28px;
+    border-radius:8px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .cta:hover{transform:translateY(-1px); box-shadow:0 8px 24px rgba(199,154,62,0.28);}
+  .cta:focus-visible{outline:3px solid var(--ivory); outline-offset:3px;}
+  .cta-secondary{
+    display:inline-block;
+    margin-top:14px;
+    font-size:14px;
+    color:var(--ivory);
+    opacity:0.75;
+    text-decoration:underline;
+    text-underline-offset:4px;
+  }
+
+  /* HERO */
+  .hero{
+    padding:88px 0 56px;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-photo{
+    margin-top:40px;
+    aspect-ratio:4/5;
+    max-width:280px;
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+  }
+  .hero-photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center 20%;
+    display:block;
+    filter:saturate(0.92) contrast(1.03);
+  }
+
+  /* SECTION: label над заголовком повторяется */
+  .section-alt{background:var(--ink-soft);}
+
+  .quote-block{
+    border-left:3px solid var(--dusk);
+    padding-left:18px;
+    margin:28px 0;
+    font-size:19px;
+    opacity:0.9;
+  }
+
+  /* DIARY CARDS — signature element */
+  .diary-grid{
+    display:grid;
+    gap:16px;
+    margin-top:32px;
+  }
+  .diary-card{
+    background:var(--parchment);
+    color:var(--ink);
+    border-radius:4px;
+    padding:22px 22px 18px;
+    transform:rotate(-0.6deg);
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  }
+  .diary-card:nth-child(2){transform:rotate(0.5deg);}
+  .diary-card:nth-child(3){transform:rotate(-0.3deg);}
+  .diary-date{
+    font-family:'Unbounded', sans-serif;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--dusk);
+    margin-bottom:8px;
+  }
+  .diary-text{
+    font-family:'Caveat', cursive;
+    font-size:24px;
+    line-height:1.3;
+  }
+
+  /* LISTS */
+  .feature-list{list-style:none; margin:0; padding:0;}
+  .feature-list li{
+    display:flex;
+    gap:14px;
+    padding:18px 0;
+    border-top:1px solid var(--line);
+    font-size:17px;
+  }
+  .feature-list li:last-child{border-bottom:1px solid var(--line);}
+  .feature-mark{
+    flex:none;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--honey);
+    margin-top:9px;
+  }
+
+  .split{
+    display:grid;
+    gap:24px;
+    margin-top:8px;
+  }
+  .split .col{
+    padding:22px;
+    border-radius:8px;
+    border:1px solid var(--line);
+  }
+  .split .col.yes{border-color:rgba(199,154,62,0.4);}
+  .split .col h3{
+    font-size:15px;
+    margin:0 0 12px;
+    color:var(--honey);
+  }
+  .split .col.no h3{color:var(--dusk);}
+  .split p{margin:0; font-size:15px; opacity:0.85;}
+
+  footer{
+    padding:48px 0 64px;
+    text-align:center;
+    font-size:13px;
+    opacity:0.55;
+  }
+
+  @media (min-width: 700px){
+    .wrap{max-width:760px;}
+    section{padding:96px 0;}
+    .hero{padding:120px 0 72px;}
+    .hero-inner{display:grid; grid-template-columns:1.3fr 0.9fr; gap:48px; align-items:end;}
+    .diary-grid{grid-template-columns:repeat(3, 1fr);}
+    .split{grid-template-columns:1fr 1fr;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow">Дневник в реальном времени</span>
+        <h1>Синтезатор в 45.<br><span>Учусь вместе с вами.</span></h1>
+        <p class="lede">Я не преподаватель. Я такая же новичок, как вы — просто начала на несколько недель раньше. Показываю путь целиком: с кривыми аккордами, с желанием бросить и с моментами, когда наконец получается.</p>
+        <a class="cta" href="https://t.me/fortepianozelenaridel">Читать дневник в Telegram →</a><br>
+        <a class="cta-secondary" href="#community">Или сразу узнать про занятия вместе</a>
+      </div>
+      <div class="hero-photo">
+        <img src="elena-hero.jpg" alt="Елена, автор дневника обучения синтезатору" width="800" height="1000">
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section-alt">
+  <div class="wrap">
+    <span class="eyebrow">Знакомо?</span>
+    <h2>Всю жизнь откладывала музыку — а потом решила, что «поздно» больше не считается</h2>
+    <div class="quote-block">Сначала не было возможности. Потом не было времени. Потом просто стало казаться, что это не в моём возрасте.</div>
+    <p class="lede">Если вы тоже несёте эту мысль годами — не потому что не хотели, а потому что «не сейчас» находилось каждый раз — этот дневник для вас.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Дневник</span>
+    <h2>Что происходит на самом деле, без монтажа под красивую картинку</h2>
+    <div class="diary-grid">
+      <div class="diary-card">
+        <div class="diary-date">Неделя 1</div>
+        <div class="diary-text">Пальцы не слушаются. Хотела бросить на второй день. Не бросила.</div>
+      </div>
+      <div class="diary-card">
+        <div class="diary-date">Неделя 3</div>
+        <div class="diary-text">Сегодня впервые получилась целая фраза без остановки. Смешно радовалась.</div>
+      </div>
+      <div class="diary-card">
+        <div class="diary-date">Неделя 6</div>
+        <div class="diary-text">Поняла, что дело не в технике. Дело в том, что я наконец себе разрешила.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt" id="community">
+  <div class="wrap">
+    <span class="eyebrow">Что внутри</span>
+    <h2>Не курс с программой. Путь рядом</h2>
+    <ul class="feature-list">
+      <li><span class="feature-mark"></span>Дневник моего обучения — честно, без прикрас, регулярно</li>
+      <li><span class="feature-mark"></span>Простые практики, которые можно повторить рядом со мной, даже если вы никогда не касались клавиш</li>
+      <li><span class="feature-mark"></span>Сообщество тех, кто начинает вместе — делимся, где застряли и что получилось</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Кому это</span>
+    <h2>Для кого этот путь, а для кого — нет</h2>
+    <div class="split">
+      <div class="col yes">
+        <h3>Подойдёт</h3>
+        <p>Если давно откладывали музыку. Если в детстве музыкалка отпугнула, и хочется попробовать снова — без оценок. Если важен не только результат, но и сам путь.</p>
+      </div>
+      <div class="col no">
+        <h3>Не подойдёт</h3>
+        <p>Если нужна классическая программа с нотной грамотой с первого занятия и жёсткой методикой — там будет комфортнее в музыкальной школе.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap" style="text-align:center;">
+    <span class="eyebrow">Присоединиться</span>
+    <h2>Начните читать — а там решите, идти ли дальше</h2>
+    <p class="lede">Дневник — бесплатно. Для тех, кто хочет практиковаться рядом со мной и получать обратную связь — есть закрытая мини-группа.</p>
+    <a class="cta" href="https://t.me/fortepianozelenaridel">Читать дневник в Telegram →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Елена, 2026 — дневник обучения синтезатору и пианино
+  </div>
+</footer>
+
+<script src="chat-widget.js" defer></script>
+</body>
+</html>

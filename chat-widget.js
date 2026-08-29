@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var ENDPOINT = "api/chat.php";
+  var ENDPOINT = "chat.php";
   var GREETING = "Привет! Я отвечу на вопросы о формате занятий, тарифах и расписании 🎹 Спрашивайте на любом языке.";
   var FALLBACK = "Не получилось ответить. Напишите Елене в Telegram: https://t.me/fortepianozelenaridel";
   var MAX_LEN = 800;

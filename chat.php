@@ -1,7 +1,24 @@
 <?php
 declare(strict_types=1);
 
+// Буферизуем весь вывод, чтобы случайное предупреждение/notice от PHP
+// (например, из-за особенностей конкретного хостинга) никогда не попало
+// в тело ответа перед JSON и не сломало его на стороне браузера.
+ob_start();
+
 header('Content-Type: application/json; charset=utf-8');
+
+/**
+ * Отправить JSON-ответ, отбросив любой посторонний вывод, накопленный
+ * перед этим местом, и завершить скрипт.
+ */
+function respond(int $statusCode, array $payload): void
+{
+    ob_clean();
+    http_response_code($statusCode);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 // Разрешаем запросы только с нашего же домена (простая защита от вставки
 // виджета на чужих сайтах). HTTP_ORIGIN/HTTP_REFERER могут отсутствовать
@@ -9,60 +26,61 @@ header('Content-Type: application/json; charset=utf-8');
 $host = $_SERVER['HTTP_HOST'] ?? '';
 $origin = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? '');
 if ($origin !== '' && $host !== '' && strpos($origin, $host) === false) {
-    http_response_code(403);
-    echo json_encode(['error' => 'forbidden']);
-    exit;
+    respond(403, ['error' => 'forbidden']);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['error' => 'method_not_allowed']);
-    exit;
+    respond(405, ['error' => 'method_not_allowed']);
 }
 
-// Простая защита от спама: не больше 20 сообщений в час с одной сессии.
-session_start();
+// Простая защита от спама: не больше 20 сообщений в час с одного IP.
+// Счётчик хранится в файле рядом со скриптом (а не в PHP-сессии) — на
+// некоторых шаред-хостингах session_start() не может писать во системную
+// папку сессий (ограничение open_basedir) и роняет предупреждение прямо
+// в тело ответа, ломая JSON. Если писать файл тоже не получится —
+// ограничение просто пропускается, а не валит запрос.
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+$rateDir = __DIR__ . '/.cw-data';
+$rateFile = $rateDir . '/' . md5($ip) . '.json';
 $now = time();
-$_SESSION['cw_hits'] = array_values(array_filter($_SESSION['cw_hits'] ?? [], static function ($t) use ($now) {
-    return $t > $now - 3600;
-}));
-if (count($_SESSION['cw_hits']) >= 20) {
-    http_response_code(429);
-    echo json_encode([
-        'error' => 'rate_limited',
-        'reply' => 'Слишком много сообщений подряд. Попробуйте чуть позже или напишите в Telegram: https://t.me/fortepianozelenaridel',
-    ]);
-    exit;
+if (is_dir($rateDir) || @mkdir($rateDir, 0700)) {
+    $hits = [];
+    if (is_file($rateFile)) {
+        $decoded = json_decode((string)file_get_contents($rateFile), true);
+        $hits = is_array($decoded) ? $decoded : [];
+    }
+    $hits = array_values(array_filter($hits, static function ($t) use ($now) {
+        return is_int($t) && $t > $now - 3600;
+    }));
+    if (count($hits) >= 20) {
+        respond(429, [
+            'error' => 'rate_limited',
+            'reply' => 'Слишком много сообщений подряд. Попробуйте чуть позже или напишите в Telegram: https://t.me/fortepianozelenaridel',
+        ]);
+    }
+    $hits[] = $now;
+    @file_put_contents($rateFile, json_encode($hits));
 }
-$_SESSION['cw_hits'][] = $now;
 
 $configPath = __DIR__ . '/config.php';
 if (!is_file($configPath)) {
-    http_response_code(500);
-    echo json_encode(['error' => 'not_configured']);
-    exit;
+    respond(500, ['error' => 'not_configured']);
 }
 $config = require $configPath;
 $apiKey = is_array($config) ? (string)($config['anthropic_api_key'] ?? '') : '';
 if ($apiKey === '') {
-    http_response_code(500);
-    echo json_encode(['error' => 'not_configured']);
-    exit;
+    respond(500, ['error' => 'not_configured']);
 }
 
 $rawBody = file_get_contents('php://input');
 $body = $rawBody !== false ? json_decode($rawBody, true) : null;
 if (!is_array($body)) {
-    http_response_code(400);
-    echo json_encode(['error' => 'bad_request']);
-    exit;
+    respond(400, ['error' => 'bad_request']);
 }
 
 $message = trim((string)($body['message'] ?? ''));
 if ($message === '') {
-    http_response_code(400);
-    echo json_encode(['error' => 'empty_message']);
-    exit;
+    respond(400, ['error' => 'empty_message']);
 }
 $message = mb_substr($message, 0, 800);
 
@@ -129,17 +147,13 @@ $curlError = curl_error($ch);
 curl_close($ch);
 
 if ($response === false || $curlError !== '') {
-    http_response_code(502);
-    echo json_encode(['error' => 'upstream_unreachable']);
-    exit;
+    respond(502, ['error' => 'upstream_unreachable']);
 }
 
 $data = json_decode($response, true);
 
 if ($httpCode !== 200 || !is_array($data)) {
-    http_response_code(502);
-    echo json_encode(['error' => 'upstream_error']);
-    exit;
+    respond(502, ['error' => 'upstream_error']);
 }
 
 $replyText = '';
@@ -150,9 +164,7 @@ foreach ($data['content'] ?? [] as $block) {
 }
 
 if ($replyText === '') {
-    http_response_code(502);
-    echo json_encode(['error' => 'empty_reply']);
-    exit;
+    respond(502, ['error' => 'empty_reply']);
 }
 
-echo json_encode(['reply' => $replyText], JSON_UNESCAPED_UNICODE);
+respond(200, ['reply' => $replyText]);
